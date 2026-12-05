@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Ti, Mi Amor ❤️‍🔥</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canvas Confetti para celebraciones -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --red-vivid: #d90429;
+      --red-crimson: #9b001d;
+      --red-bright: #ef233c;
+      --rose-coral: #ff4d6d;
+      --rose-glow: #ff758f;
+      --gold-spark: #fbbf24;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, #ffccd5 0%, #ff8fa3 35%, #c9184a 80%, #800f2f 100%);
+      color: #4c0519;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-serif-romantic {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Corazones flotantes de fondo */
+    .floating-hearts-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(155, 0, 29, 0.35));
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.55;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    /* Tarjetas con estilo rojo pasión y brillo */
+    .romantic-card {
+      background: rgba(255, 250, 251, 0.94);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(239, 35, 60, 0.45);
+      box-shadow: 0 22px 50px -10px rgba(128, 15, 47, 0.45), 0 0 25px rgba(255, 77, 109, 0.25);
+    }
+
+    /* Transiciones de Diapositivas */
+    .slide-panel {
+      display: none;
+      animation: slideFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide-panel.active-slide {
+      display: block;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateX(28px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    /* Estilos del Crucigrama */
+    .crossword-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 10px;
+    }
+
+    .cw-grid {
+      display: grid;
+      gap: 2px;
+      background-color: rgba(217, 4, 41, 0.22);
+      padding: 6px;
+      border-radius: 12px;
+      width: max-content;
+      margin: 0 auto;
+    }
+
+    .cw-cell {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .cw-cell {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    .cw-cell.blocked {
+      background-color: transparent;
+    }
+
+    .cw-cell.active-cell {
+      background-color: #ffffff;
+      box-shadow: inset 0 0 0 1.5px #ff758f;
+    }
+
+    .cw-cell.highlighted {
+      background-color: #ffccd5;
+      box-shadow: inset 0 0 0 2px #d90429;
+    }
+
+    .cw-cell.solved-cell {
+      background-color: #dcfce7 !important;
+      box-shadow: inset 0 0 0 1.5px #16a34a !important;
+    }
+
+    .cw-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #800f2f;
+      outline: none;
+      padding: 0;
+      caret-color: #d90429;
+    }
+
+    @media (min-width: 640px) {
+      .cw-cell input {
+        font-size: 15px;
+      }
+    }
+
+    .cw-cell.solved-cell input {
+      color: #15803d;
+    }
+
+    .cw-number {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: 8px;
+      font-weight: 700;
+      color: #d90429;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* Estilos del Juego de Memoria (3D Flip) */
+    .memory-card {
+      perspective: 1000px;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-front, .memory-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(155, 0, 29, 0.22);
+    }
+
+    .memory-front {
+      background: linear-gradient(135deg, #ef233c, #9b001d);
+      color: white;
+      border: 2px solid #ffccd5;
+    }
+
+    .memory-back {
+      background: #ffffff;
+      transform: rotateY(180deg);
+      border: 2px solid #ff4d6d;
+      flex-direction: column;
+      padding: 4px;
+    }
+
+    .memory-card.matched .memory-back {
+      background: #fff0f3;
+      border-color: #16a34a;
+      box-shadow: 0 0 18px rgba(22, 163, 74, 0.35);
+    }
+
+    /* Animación de latido */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.14); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.1); }
+    }
+
+    .animate-heartbeat {
+      animation: heartbeat 1.7s infinite;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffccd5;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d90429;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9b001d;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen">
+
+  <!-- Contenedor de corazones flotantes -->
+  <div id="floatingHearts" class="floating-hearts-container"></div>
+
+  <!-- Notificación flotante / Toast para cumplidos y alertas -->
+  <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-500 opacity-0 -translate-y-6">
+    <div class="bg-gradient-to-r from-[#9b001d] via-[#d90429] to-[#ff4d6d] text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-amber-300/60 flex items-center gap-3">
+      <span id="toastIcon" class="text-2xl">❤️‍🔥</span>
+      <p id="toastText" class="text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Barra superior fija con estado e indicadores de diapositiva -->
+  <header class="sticky top-0 z-40 bg-[#800f2f]/90 backdrop-blur-md border-b border-rose-400/40 shadow-lg text-white">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl animate-heartbeat">❤️‍🔥</span>
+        <span class="font-serif-romantic font-bold text-lg text-rose-100">Para Ti, Mi Amor</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium">
+        <span id="navCwStatus" class="px-2.5 py-1 rounded-full bg-red-950/70 border border-rose-400/40 text-rose-100">
+          Crucigrama: 0/30
+        </span>
+        <span id="navMemStatus" class="px-2.5 py-1 rounded-full bg-red-950/70 border border-rose-400/40 text-rose-100">
+          Memoria: 0/8
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE DIAPOSITIVAS -->
+  <main class="relative z-10 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 flex flex-col justify-center">
+
+    <!-- =========================================================
+         DIAPOSITIVA 1: MENSAJE INICIAL Y POEMA ROMÁNTICO
+         ========================================================= -->
+    <section id="slide-0" class="slide-panel active-slide romantic-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+      <div class="absolute top-3 left-4 text-red-500 text-3xl opacity-40">❦</div>
+      <div class="absolute top-3 right-4 text-red-500 text-3xl opacity-40">❦</div>
+
+      <span class="inline-block px-4 py-1 rounded-full bg-red-100 text-[#9b001d] border border-red-300 text-xs font-bold tracking-wider uppercase mb-3">
+        Capítulo 1 de 4 • Para la mujer más especial
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-bold text-[#800f2f] mb-6">
+        Con Todo Mi Corazón Para Ti, Bebé ❤️‍🔥
+      </h1>
+
+      <!-- Mensaje inicial mejorado -->
+      <div class="max-w-2xl mx-auto text-rose-950 text-base sm:text-lg leading-relaxed space-y-4 mb-8 bg-gradient-to-br from-rose-50 to-red-50/90 p-6 rounded-2xl border border-red-200 shadow-sm">
+        <p>
+          "Mi amor, hoy sentía el corazón un poco triste y pesado, y la mejor manera que encontré de desahogarme y transformar ese sentimiento fue creando este pequeño espacio pensado solo en ti."
+        </p>
+        <p>
+          "Cada palabra y cada detalle aquí llevan un pedacito sincero de lo mucho que te quiero y lo importante que eres en mi vida. Lo hice con toda mi alma para sacarte una sonrisa. Espero que te guste muchísimo."
+        </p>
+      </div>
+
+      <!-- Poema Romántico -->
+      <div class="max-w-xl mx-auto bg-gradient-to-b from-[#9b001d] to-[#c9184a] text-white p-6 sm:p-8 rounded-2xl border-2 border-amber-300/70 shadow-xl relative">
+        <div class="text-2xl mb-2">🌹🔥🌹</div>
+        <h2 class="text-xl font-bold text-amber-200 italic mb-4">Un Verso Para Tu Alma</h2>
+        <p class="font-serif-romantic italic text-rose-50 text-base sm:text-lg leading-loose">
+          Cuando el día pesa y el silencio abraza,<br>
+          basta pensarte para hallar mi calma;<br>
+          eres la luz que mi tristeza desplaza,<br>
+          el dulce refugio donde habita mi alma.<br><br>
+          No hay distancia ni hora que apague este fuego,<br>
+          ni sombra que nuble lo que siento por ti;<br>
+          eres mi deseo, mi paz y mi ruego,<br>
+          lo más hermoso que la vida me dio a mí.
+        </p>
+        <div class="mt-4 text-amber-200 text-sm font-semibold">— Siempre tuyo ❤️</div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 2: CRUCIGRAMA DE 30 PALABRAS + PROPUESTA SECRETA
+         ========================================================= -->
+    <section id="slide-1" class="slide-panel romantic-card rounded-3xl p-5 sm:p-8">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-red-100 text-[#9b001d] border border-red-300 text-xs font-bold uppercase tracking-wider mb-2">
+          Capítulo 2 de 4 • Reto 1 de 2
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#800f2f]">Crucigrama de Nuestro Amor 💘</h2>
+        <p class="text-sm sm:text-base text-rose-900/85 mt-1.5 max-w-2xl mx-auto">
+          Completa las <strong>30 palabras</strong> llenas de pasión y sentimiento. Cada palabra acertada lanza una celebración y al terminar se revelará una <strong>propuesta indecente</strong> para ti.
+        </p>
+      </div>
+
+      <!-- Barra de progreso y botones de ayuda suave -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-red-50 p-3.5 rounded-2xl border border-red-200 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🧩</span>
+          <span class="text-sm font-bold text-[#800f2f]">Progreso: <span id="cwSolvedCount" class="text-[#d90429] text-base">0</span> / 30 palabras</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnHintLetter" type="button" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold bg-white hover:bg-red-100 text-[#9b001d] border border-red-300 rounded-xl shadow-sm transition active:scale-95">
+            💡 Pista de letra
+          </button>
+        </div>
+      </div>
+
+      <!-- Pista activa destacada -->
+      <div id="activeClueBanner" class="bg-gradient-to-r from-[#9b001d] via-[#d90429] to-[#ef233c] text-white p-3.5 rounded-2xl mb-4 shadow-md flex items-center justify-between gap-3">
+        <div>
+          <span id="activeClueDir" class="text-[11px] uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-md font-bold text-amber-200">Selecciona una casilla</span>
+          <p id="activeClueText" class="text-sm sm:text-base font-medium mt-1">Toca cualquier cuadro blanco o una pista abajo para empezar a escribir.</p>
+        </div>
+        <span class="text-2xl">✍️</span>
+      </div>
+
+      <!-- Cuadrícula del Crucigrama -->
+      <div class="crossword-scroll mb-5">
+        <div id="crosswordGrid" class="cw-grid"></div>
+      </div>
+
+      <!-- Lista de Pistas (Horizontales y Verticales) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto p-3 bg-red-50/80 rounded-2xl border border-red-200">
+        <div>
+          <h3 class="font-bold text-[#9b001d] text-base mb-2 sticky top-0 bg-red-50 py-1 border-b border-red-200">➡️ Horizontales</h3>
+          <ul id="cluesAcross" class="space-y-1.5 text-xs sm:text-sm text-rose-950"></ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-[#9b001d] text-base mb-2 sticky top-0 bg-red-50 py-1 border-b border-red-200">⬇️ Verticales</h3>
+          <ul id="cluesDown" class="space-y-1.5 text-xs sm:text-sm text-rose-950"></ul>
+        </div>
+      </div>
+
+      <!-- PROPUESTA SECRETA DEL CRUCIGRAMA -->
+      <div id="proposalCard" class="hidden mt-6 bg-gradient-to-br from-[#800f2f] via-[#c9184a] to-[#d90429] text-white p-6 sm:p-8 rounded-3xl shadow-2xl border-2 border-amber-300 text-center relative overflow-hidden">
+        <div class="text-4xl mb-2 animate-bounce">🔥💋🔥</div>
+        <span class="inline-block px-3 py-1 bg-black/25 rounded-full text-xs font-bold uppercase tracking-widest mb-3 text-amber-200">
+          ¡Crucigrama Completado! Mensaje Secreto Revelado
+        </span>
+        <h3 class="text-2xl sm:text-3xl font-bold mb-3 font-serif-romantic">
+          Mi Propuesta Indecente Para Ti...
+        </h3>
+        <p class="text-base sm:text-lg text-rose-100 max-w-xl mx-auto mb-6 leading-relaxed">
+          "Después de unir todas estas palabras, solo me queda hacerte una pregunta directa y sin rodeos: <strong class="text-amber-300 underline">¿Aceptas escaparte conmigo esta noche para pasar un momento súper romántico, apasionado e indecente solo tú y yo?</strong>"
+        </p>
+
+        <!-- Botones SÍ / NO -->
+        <div id="proposalButtons" class="flex flex-wrap items-center justify-center gap-4 relative min-h-[64px]">
+          <button id="btnYesProposal" type="button" class="px-8 py-3.5 bg-white text-[#9b001d] hover:bg-amber-100 font-bold text-lg rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95">
+            ❤️‍🔥 ¡SÍ, ACEPTO!
+          </button>
+          <button id="btnNoProposal" type="button" class="px-6 py-3 bg-black/40 text-rose-200 border border-rose-300/40 font-semibold text-base rounded-2xl transition">
+            🙈 No
+          </button>
+        </div>
+
+        <div id="proposalAcceptedMsg" class="hidden mt-4 bg-black/25 backdrop-blur-sm p-4 rounded-2xl border border-amber-300/50">
+          <p class="text-lg font-bold text-amber-200">¡Sabía que dirías que SÍ, mi amor! 😍🔥</p>
+          <p class="text-sm text-white mt-1">Reto 1 listo. Presiona la flecha "Siguiente ➡️" abajo para ir al último juego.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 3: JUEGO DE MEMORIA ROMÁNTICA
+         ========================================================= -->
+    <section id="slide-2" class="slide-panel romantic-card rounded-3xl p-5 sm:p-8">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-red-100 text-[#9b001d] border border-red-300 text-xs font-bold uppercase tracking-wider mb-2">
+          Capítulo 3 de 4 • Reto 2 de 2
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#800f2f]">Memoria de Nuestro Amor 💝</h2>
+        <p class="text-sm sm:text-base text-rose-900/85 mt-1.5 max-w-xl mx-auto">
+          Encuentra las <strong>8 parejas</strong> románticas. Cada vez que descubras un par, recibirás una celebración y un recordatorio de lo hermosa que eres.
+        </p>
+      </div>
+
+      <!-- Marcador y reinicio -->
+      <div class="flex items-center justify-between bg-red-50 p-3.5 rounded-2xl border border-red-200 mb-5">
+        <span class="text-sm font-bold text-[#800f2f]">
+          Parejas encontradas: <span id="memPairsCount" class="text-[#d90429] text-base">0</span> / 8
+        </span>
+        <button id="btnResetMemory" type="button" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold bg-white hover:bg-red-100 text-[#9b001d] border border-red-300 rounded-xl shadow-sm transition active:scale-95">
+          🔄 Mezclar de nuevo
+        </button>
+      </div>
+
+      <!-- Mensaje romántico destacado al encontrar pareja -->
+      <div id="memoryComplimentBox" class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#9b001d] to-[#d90429] text-white shadow-md text-center transition-all">
+        <p id="memoryComplimentText" class="font-serif-romantic italic text-rose-50 text-base sm:text-lg font-medium">
+          "Voltea dos cartas para descubrir cuánto te admiro..." ✨
+        </p>
+      </div>
+
+      <!-- Tablero 4x4 -->
+      <div id="memoryBoard" class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto"></div>
+    </section>
+
+    <!-- =========================================================
+         DIAPOSITIVA 4: MENSAJE FINAL DESBLOQUEABLE
+         ========================================================= -->
+    <section id="slide-3" class="slide-panel relative rounded-3xl overflow-hidden shadow-2xl">
+      <!-- Estado BLOQUEADO -->
+      <div id="lockedOverlay" class="romantic-card p-8 sm:p-12 text-center border-2 border-dashed border-[#d90429]">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-red-100 text-[#9b001d] border border-red-300 text-xs font-bold uppercase tracking-wider mb-4">
+          Capítulo 4 de 4 • Carta Secreta
+        </span>
+        <div class="w-20 h-20 mx-auto bg-red-100 border-2 border-red-300 rounded-full flex items-center justify-center text-4xl mb-4 shadow-md">
+          🔒
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-[#800f2f] mb-3">
+          Sorpresa Final Bloqueada
+        </h2>
+        <p class="text-rose-950 text-base max-w-lg mx-auto mb-6 leading-relaxed">
+          Esta sección <strong>no se puede abrir</strong> sin antes resolver los dos juegos de las diapositivas anteriores:
+        </p>
+        <div class="max-w-md mx-auto space-y-3 text-left text-sm font-medium">
+          <div id="reqCwItem" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-red-200 shadow-sm">
+            <div class="flex items-center gap-3">
+              <span id="reqCwIcon" class="text-lg">⏳</span>
+              <span>Completar el Crucigrama (30 palabras) y aceptar la propuesta</span>
+            </div>
+            <button type="button" onclick="goToSlide(1)" class="text-xs font-bold text-[#d90429] underline shrink-0">Ir</button>
+          </div>
+          <div id="reqMemItem" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-red-200 shadow-sm">
+            <div class="flex items-center gap-3">
+              <span id="reqMemIcon" class="text-lg">⏳</span>
+              <span>Encontrar las 8 parejas en el Juego de Memoria</span>
+            </div>
+            <button type="button" onclick="goToSlide(2)" class="text-xs font-bold text-[#d90429] underline shrink-0">Ir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado DESBLOQUEADO -->
+      <div id="unlockedContent" class="hidden bg-gradient-to-br from-[#590d22] via-[#9b001d] to-[#d90429] text-white p-6 sm:p-12 relative border-2 border-amber-300">
+        <div class="text-center mb-6">
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/50 text-xs font-bold uppercase tracking-widest mb-3">
+            🔓 ¡Desbloqueado Con Todo Mi Amor!
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-bold font-serif-romantic text-rose-100">
+            Lo Que Más Deseo Hoy Contigo ❤️‍🔥
+          </h2>
+        </div>
+
+        <div class="max-w-2xl mx-auto bg-black/25 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-rose-300/30 space-y-4 text-rose-50 text-base sm:text-lg leading-relaxed shadow-xl">
+          <p>
+            "De verdad tengo muchísimas ganas de salir contigo. Sé que últimamente he estado un poco berrinchudo y te pido disculpas sinceras por eso, pero la verdad es que me haces demasiada falta."
+          </p>
+          <p>
+            "Mi propuesta es clara y sale desde lo más profundo de mi corazón: <strong class="text-amber-300">pasemos una noche romántica juntos</strong>, sin importar la hora, aunque sea algo rápido hoy mismo si logras conseguir permiso."
+          </p>
+          <p>
+            "Sé que mañana es complicado por las clases, pero de verdad quiero hacer esto hoy para recuperar este mes, disfrutar de nosotros dos y matar todas esas ganas que tenemos de vernos y abrazarnos. ¡Que sea hoy, mi amor!"
+          </p>
+          <p class="font-serif-romantic italic text-xl text-amber-300 pt-2 text-center">
+            Te amo muchísimo, bebé. Hice todo esto con todo mi corazón. 💖
+          </p>
+        </div>
+
+        <div class="text-center mt-8">
+          <button id="btnFinalCelebrate" type="button" class="px-8 py-4 bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-300 hover:brightness-110 text-[#590d22] font-extrabold text-lg rounded-2xl shadow-2xl transition transform hover:scale-105 active:scale-95">
+            💌 ¡Sí, hagámoslo hoy mi amor!
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTROLES DE NAVEGACIÓN DE DIAPOSITIVAS (FLECHAS + PUNTOS) -->
+  <footer class="sticky bottom-0 z-40 bg-[#590d22]/95 backdrop-blur-md border-t border-rose-400/40 text-white py-3 px-4 shadow-2xl">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+      <!-- Flecha Anterior -->
+      <button id="btnPrevSlide" type="button" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 disabled:opacity-30 disabled:pointer-events-none font-semibold text-sm sm:text-base transition active:scale-95 border border-rose-300/30">
+        <span>⬅️</span>
+        <span>Anterior</span>
+      </button>
+
+      <!-- Indicadores de Diapositiva -->
+      <div class="flex flex-col items-center gap-1.5">
+        <div id="slideDots" class="flex items-center gap-2.5">
+          <button type="button" onclick="goToSlide(0)" aria-label="Diapositiva 1" class="slide-dot w-3 h-3 rounded-full bg-amber-300 scale-125 transition-all"></button>
+          <button type="button" onclick="goToSlide(1)" aria-label="Diapositiva 2" class="slide-dot w-3 h-3 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+          <button type="button" onclick="goToSlide(2)" aria-label="Diapositiva 3" class="slide-dot w-3 h-3 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+          <button type="button" onclick="goToSlide(3)" aria-label="Diapositiva 4" class="slide-dot w-3 h-3 rounded-full bg-white/40 hover:bg-white/70 transition-all"></button>
+        </div>
+        <span id="slideCounterLabel" class="text-[11px] font-medium text-rose-200 tracking-wide">
+          Diapositiva 1 de 4
+        </span>
+      </div>
+
+      <!-- Flecha Siguiente -->
+      <button id="btnNextSlide" type="button" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#d90429] to-[#ff4d6d] hover:brightness-110 disabled:opacity-30 disabled:pointer-events-none font-bold text-sm sm:text-base shadow-lg transition active:scale-95 border border-amber-300/50">
+        <span>Siguiente</span>
+        <span>➡️</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       0. NAVEGACIÓN TIPO DIAPOSITIVAS (SLIDES)
+       ========================================================================= */
+    let currentSlide = 0;
+    const totalSlides = 4;
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+
+      for (let i = 0; i < totalSlides; i++) {
+        const panel = document.getElementById(`slide-${i}`);
+        if (i === currentSlide) {
+          panel.classList.add('active-slide');
+        } else {
+          panel.classList.remove('active-slide');
+        }
+      }
+
+      document.getElementById('btnPrevSlide').disabled = currentSlide === 0;
+      document.getElementById('btnNextSlide').disabled = currentSlide === totalSlides - 1;
+
+      const dots = document.querySelectorAll('.slide-dot');
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.classList.remove('bg-white/40');
+          dot.classList.add('bg-amber-300', 'scale-125');
+        } else {
+          dot.classList.add('bg-white/40');
+          dot.classList.remove('bg-amber-300', 'scale-125');
+        }
+      });
+
+      document.getElementById('slideCounterLabel').textContent = `Diapositiva ${currentSlide + 1} de ${totalSlides}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btnPrevSlide').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btnNextSlide').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    /* =========================================================================
+       1. AMBIENTACIÓN DE CORAZONES FLOTANTES Y EFECTOS DE CELEBRACIÓN
+       ========================================================================= */
+    function initFloatingHearts() {
+      const container = document.getElementById('floatingHearts');
+      const heartSymbols = ['❤️', '❤️‍🔥', '💋', '🌹', '💖', '🔥', '✨'];
+      const count = 28;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        el.textContent = heartSymbols[i % heartSymbols.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${16 + Math.random() * 20}px`;
+        el.style.animationDuration = `${8 + Math.random() * 11}s`;
+        el.style.animationDelay = `${Math.random() * 9}s`;
+        container.appendChild(el);
+      }
+    }
+
+    function triggerCelebration(intensity = 'normal') {
+      if (typeof confetti !== 'function') return;
+
+      const colors = ['#d90429', '#ef233c', '#ff4d6d', '#fbbf24', '#ffffff'];
+
+      if (intensity === 'grand') {
+        const duration = 3000;
+        const end = Date.now() + duration;
+        (function frame() {
+          confetti({
+            particleCount: 8,
+            angle: 60,
+            spread: 65,
+            origin: { x: 0 },
+            colors
+          });
+          confetti({
+            particleCount: 8,
+            angle: 120,
+            spread: 65,
+            origin: { x: 1 },
+            colors
+          });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+      } else {
+        confetti({
+          particleCount: 60,
+          spread: 75,
+          origin: { y: 0.65 },
+          colors
+        });
+      }
+    }
+
+    let toastTimeout;
+    function showToast(message, icon = '❤️‍🔥') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = message;
+
+      banner.classList.remove('opacity-0', '-translate-y-6');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-6');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 3800);
+    }
+
+    /* =========================================================================
+       2. CRUCIGRAMA DE 30 PALABRAS + PROPUESTA SECRETA
+       ========================================================================= */
+    const RAW_WORDS = [
+      { word: "AMOR", clue: "El sentimiento más grande y puro que siento por ti." },
+      { word: "BESOS", clue: "Lo que más muero por darte apenas nos veamos hoy." },
+      { word: "ABRAZO", clue: "Mi lugar favorito del mundo entero cuando estás cerca." },
+      { word: "PASION", clue: "El fuego que enciendes en mí cada vez que te miro." },
+      { word: "NOCHE", clue: "El momento perfecto para escaparnos juntos hoy." },
+      { word: "DESEO", clue: "Las ganas inmensas que tengo de tenerte a mi lado." },
+      { word: "CARICIA", clue: "Toque suave de tus manos que me vuelve loco." },
+      { word: "TERNURA", clue: "La dulzura con la que me miras y me enamoras." },
+      { word: "MIRADA", clue: "Lo primero de ti que me atrapó por completo." },
+      { word: "SONRISA", clue: "La curva más hermosa que ilumina todo mi día." },
+      { word: "CORAZON", clue: "El órgano que late acelerado cada vez que llegas." },
+      { word: "CITA", clue: "Nuestro encuentro romántico pendiente para recuperar el mes." },
+      { word: "PAREJA", clue: "Lo que somos tú y yo contra el mundo." },
+      { word: "ROMANCE", clue: "La magia que existe en cada instante nuestro." },
+      { word: "ENCANTO", clue: "Ese brillo único que tienes y que nadie más posee." },
+      { word: "DULZURA", clue: "El sabor de tus labios cuando nos besamos." },
+      { word: "LATIDO", clue: "Cada pulso mío que lleva escrito tu nombre." },
+      { word: "MAGIA", clue: "Lo que sucede cuando estamos solos tú y yo." },
+      { word: "SUEÑO", clue: "Lo que cumplo cada vez que despierto contigo." },
+      { word: "ALMA", clue: "La mitad mía que encontraste y completaste." },
+      { word: "FUEGO", clue: "La intensidad de nuestras ganas cuando estamos juntos." },
+      { word: "SOLO", clue: "Como quiero tenerte esta noche: ______ tú y yo." },
+      { word: "JUNTOS", clue: "La única forma en la que quiero pasar este día." },
+      { word: "LOCURA", clue: "La linda adicción que siento por ti." },
+      { word: "GANAS", clue: "Lo que tenemos acumuladas este mes y vamos a matar hoy." },
+      { word: "CIELO", clue: "A donde me llevas cada vez que me abrazas." },
+      { word: "BELLA", clue: "Como te ves cada segundo, sin importar la hora." },
+      { word: "FELIZ", clue: "Como me haces sentir con solo existir en mi vida." },
+      { word: "ETERNO", clue: "Así quisiera que fuera cada minuto a tu lado." },
+      { word: "PROPUESTA", clue: "La invitación especial e indecente que te hago hoy." }
+    ];
+
+    let WORDS_DATA = [];
+    let GRID_ROWS = 0;
+    let GRID_COLS = 0;
+    let cwCellsMap = {};
+    let activeWordObj = null;
+    let solvedWordIds = new Set();
+    let proposalAccepted = false;
+
+    function buildCrosswordData() {
+      const placed = [];
+      const occupied = new Map();
+
+      function canPlace(word, row, col, dir) {
+        const len = word.length;
+        const beforeKey = dir === 'H' ? `${row},${col - 1}` : `${row - 1},${col}`;
+        const afterKey = dir === 'H' ? `${row},${col + len}` : `${row + len},${col}`;
+        if (occupied.has(beforeKey) || occupied.has(afterKey)) return false;
+
+        let intersections = 0;
+        for (let i = 0; i < len; i++) {
+          const r = dir === 'H' ? row : row + i;
+          const c = dir === 'H' ? col + i : col;
+          const key = `${r},${c}`;
+          const existing = occupied.get(key);
+
+          if (existing) {
+            if (existing.letter !== word[i]) return false;
+            if (existing.dir === dir) return false;
+            intersections++;
+          } else {
+            const adj1 = dir === 'H' ? `${r - 1},${c}` : `${r},${c - 1}`;
+            const adj2 = dir === 'H' ? `${r + 1},${c}` : `${r},${c + 1}`;
+            if (occupied.has(adj1) || occupied.has(adj2)) return false;
+          }
+        }
+        return placed.length === 0 ? true : intersections > 0;
+      }
+
+      function placeWord(item, row, col, dir) {
+        const coords = [];
+        for (let i = 0; i < item.word.length; i++) {
+          const r = dir === 'H' ? row : row + i;
+          const c = dir === 'H' ? col + i : col;
+          const key = `${r},${c}`;
+          occupied.set(key, { letter: item.word[i], dir });
+          coords.push({ r, c, letter: item.word[i] });
+        }
+        placed.push({
+          ...item,
+          row,
+          col,
+          dir,
+          coords
+        });
+      }
+
+      placeWord(RAW_WORDS[0], 0, 0, 'H');
+
+      const remaining = RAW_WORDS.slice(1);
+      let pass = 0;
+      while (remaining.length > 0 && pass < 25) {
+        pass++;
+        for (let idx = remaining.length - 1; idx >= 0; idx--) {
+          const candidate = remaining[idx];
+          let didPlace = false;
+
+          for (let p = 0; p < placed.length && !didPlace; p++) {
+            const target = placed[p];
+            const tryDir = target.dir === 'H' ? 'V' : 'H';
+
+            for (let i = 0; i < candidate.word.length && !didPlace; i++) {
+              for (let j = 0; j < target.word.length && !didPlace; j++) {
+                if (candidate.word[i] === target.word[j]) {
+                  const intersectR = target.dir === 'H' ? target.row : target.row + j;
+                  const intersectC = target.dir === 'H' ? target.col + j : target.col;
+                  const startR = tryDir === 'H' ? intersectR : intersectR - i;
+                  const startC = tryDir === 'H' ? intersectC - i : intersectC;
+
+                  if (canPlace(candidate.word, startR, startC, tryDir)) {
+                    placeWord(candidate, startR, startC, tryDir);
+                    remaining.splice(idx, 1);
+                    didPlace = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Respaldo si alguna palabra no cruzó
+      let extraRow = 0;
+      placed.forEach(w => w.coords.forEach(pt => { if (pt.r + 2 > extraRow) extraRow = pt.r + 2; }));
+      remaining.forEach(candidate => {
+        placeWord(candidate, extraRow, 0, 'H');
+        extraRow += 2;
+      });
+
+      // Normalizar coordenadas para que inicien en (0,0)
+      let minR = Infinity, minC = Infinity, maxR = -Infinity, maxC = -Infinity;
+      placed.forEach(w => {
+        w.coords.forEach(pt => {
+          if (pt.r < minR) minR = pt.r;
+          if (pt.c < minC) minC = pt.c;
+          if (pt.r > maxR) maxR = pt.r;
+          if (pt.c > maxC) maxC = pt.c;
+        });
+      });
+
+      placed.forEach(w => {
+        w.row -= minR;
+        w.col -= minC;
+        w.coords.forEach(pt => {
+          pt.r -= minR;
+          pt.c -= minC;
+        });
+      });
+
+      GRID_ROWS = maxR - minR + 1;
+      GRID_COLS = maxC - minC + 1;
+
+      // Asignar números ordenados por fila y columna
+      placed.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+      let clueNum = 1;
+      const startMap = new Map();
+      placed.forEach((w, index) => {
+        w.id = `w_${index}`;
+        const startKey = `${w.row},${w.col}`;
+        if (!startMap.has(startKey)) {
+          startMap.set(startKey, clueNum++);
+        }
+        w.number = startMap.get(startKey);
+      });
+
+      WORDS_DATA = placed;
+    }
+
+    function renderCrossword() {
+      const gridEl = document.getElementById('crosswordGrid');
+      const acrossEl = document.getElementById('cluesAcross');
+      const downEl = document.getElementById('cluesDown');
+
+      gridEl.innerHTML = '';
+      acrossEl.innerHTML = '';
+      downEl.innerHTML = '';
+      cwCellsMap = {};
+
+      gridEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, minmax(0, 1fr))`;
+
+      const cellInfo = {};
+      WORDS_DATA.forEach(w => {
+        w.coords.forEach((pt, idx) => {
+          const key = `${pt.r},${pt.c}`;
+          if (!cellInfo[key]) {
+            cellInfo[key] = {
+              r: pt.r,
+              c: pt.c,
+              letter: pt.letter,
+              number: idx === 0 ? w.number : null,
+              words: [w]
+            };
+          } else {
+            if (idx === 0 && !cellInfo[key].number) cellInfo[key].number = w.number;
+            cellInfo[key].words.push(w);
+          }
+        });
+      });
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const key = `${r},${c}`;
+          const info = cellInfo[key];
+          const cellDiv = document.createElement('div');
+
+          if (!info) {
+            cellDiv.className = 'cw-cell blocked';
+          } else {
+            cellDiv.className = 'cw-cell active-cell';
+            if (info.number) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cw-number';
+              numSpan.textContent = info.number;
+              cellDiv.appendChild(numSpan);
+            }
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.autocomplete = 'off';
+            input.dataset.r = r;
+            input.dataset.c = c;
+
+            input.addEventListener('focus', () => handleCellFocus(r, c));
+            input.addEventListener('click', () => handleCellClick(r, c));
+            input.addEventListener('input', (e) => handleCellInput(e, r, c));
+            input.addEventListener('keydown', (e) => handleCellKeydown(e, r, c));
+
+            cellDiv.appendChild(input);
+            cwCellsMap[key] = { div: cellDiv, input, info };
+          }
+          gridEl.appendChild(cellDiv);
+        }
+      }
+
+      // Renderizar listas de pistas
+      WORDS_DATA.forEach(w => {
+        const li = document.createElement('li');
+        li.id = `clue_item_${w.id}`;
+        li.className = 'p-2 rounded-xl cursor-pointer hover:bg-red-100/80 transition flex items-start gap-2';
+        li.innerHTML = `
+          <span class="font-bold text-[#d90429] shrink-0">${w.number}.</span>
+          <span>${w.clue} <span class="text-[11px] text-rose-500">(${w.word.length})</span></span>
+        `;
+        li.addEventListener('click', () => {
+          selectWord(w, true);
+        });
+
+        if (w.dir === 'H') acrossEl.appendChild(li);
+        else downEl.appendChild(li);
+      });
+    }
+
+    function handleCellFocus(r, c) {
+      const cell = cwCellsMap[`${r},${c}`];
+      if (!cell) return;
+      if (!activeWordObj || !cell.info.words.some(w => w.id === activeWordObj.id)) {
+        selectWord(cell.info.words[0], false);
+      } else {
+        highlightActiveWord();
+      }
+    }
+
+    function handleCellClick(r, c) {
+      const cell = cwCellsMap[`${r},${c}`];
+      if (!cell || cell.info.words.length < 2) return;
+      if (activeWordObj && cell.info.words.some(w => w.id === activeWordObj.id)) {
+        const other = cell.info.words.find(w => w.id !== activeWordObj.id);
+        if (other) selectWord(other, false);
+      }
+    }
+
+    function selectWord(wordObj, focusFirstEmpty = true) {
+      activeWordObj = wordObj;
+      highlightActiveWord();
+
+      document.getElementById('activeClueDir').textContent =
+        `${wordObj.number} ${wordObj.dir === 'H' ? 'Horizontal ➡️' : 'Vertical ⬇️'} (${wordObj.word.length} letras)`;
+      document.getElementById('activeClueText').textContent = wordObj.clue;
+
+      document.querySelectorAll('#cluesAcross li, #cluesDown li').forEach(el => {
+        el.classList.remove('bg-red-200/70', 'font-semibold');
+      });
+      const clueLi = document.getElementById(`clue_item_${wordObj.id}`);
+      if (clueLi) {
+        clueLi.classList.add('bg-red-200/70', 'font-semibold');
+      }
+
+      if (focusFirstEmpty) {
+        const targetPt = wordObj.coords.find(pt => {
+          const inp = cwCellsMap[`${pt.r},${pt.c}`].input;
+          return !inp.value;
+        }) || wordObj.coords[0];
+        cwCellsMap[`${targetPt.r},${targetPt.c}`].input.focus();
+      }
+    }
+
+    function highlightActiveWord() {
+      Object.values(cwCellsMap).forEach(c => c.div.classList.remove('highlighted'));
+      if (!activeWordObj) return;
+      activeWordObj.coords.forEach(pt => {
+        const cell = cwCellsMap[`${pt.r},${pt.c}`];
+        if (cell) cell.div.classList.add('highlighted');
+      });
+    }
+
+    function handleCellInput(e, r, c) {
+      const rawVal = e.target.value.toUpperCase().replace(/[^A-ZÑ]/g, '');
+      e.target.value = rawVal.slice(-1);
+
+      checkCrosswordProgress();
+
+      if (e.target.value && activeWordObj) {
+        const idx = activeWordObj.coords.findIndex(pt => pt.r === r && pt.c === c);
+        if (idx !== -1 && idx + 1 < activeWordObj.coords.length) {
+          const nextPt = activeWordObj.coords[idx + 1];
+          cwCellsMap[`${nextPt.r},${nextPt.c}`].input.focus();
+        }
+      }
+    }
+
+    function handleCellKeydown(e, r, c) {
+      if (e.key === 'Backspace' && !e.target.value && activeWordObj) {
+        const idx = activeWordObj.coords.findIndex(pt => pt.r === r && pt.c === c);
+        if (idx > 0) {
+          const prevPt = activeWordObj.coords[idx - 1];
+          const prevInput = cwCellsMap[`${prevPt.r},${prevPt.c}`].input;
+          prevInput.focus();
+        }
+      }
+    }
+
+    function checkCrosswordProgress() {
+      let newlySolved = false;
+
+      WORDS_DATA.forEach(w => {
+        if (solvedWordIds.has(w.id)) return;
+        const isComplete = w.coords.every(pt => {
+          const val = cwCellsMap[`${pt.r},${pt.c}`].input.value.toUpperCase();
+          return val === pt.letter;
+        });
+
+        if (isComplete) {
+          solvedWordIds.add(w.id);
+          newlySolved = true;
+          w.coords.forEach(pt => {
+            const cell = cwCellsMap[`${pt.r},${pt.c}`];
+            cell.div.classList.add('solved-cell');
+            cell.input.readOnly = true;
+          });
+          const clueLi = document.getElementById(`clue_item_${w.id}`);
+          if (clueLi) clueLi.classList.add('line-through', 'opacity-60');
+        }
+      });
+
+      if (newlySolved) {
+        triggerCelebration('normal');
+        const count = solvedWordIds.size;
+        document.getElementById('cwSolvedCount').textContent = count;
+        document.getElementById('navCwStatus').textContent = `Crucigrama: ${count}/30`;
+        showToast(`¡Palabra completada! Llevas ${count} de 30 ❤️‍🔥`, '🎉');
+      }
+
+      if (solvedWordIds.size === WORDS_DATA.length) {
+        const proposalCard = document.getElementById('proposalCard');
+        if (proposalCard.classList.contains('hidden')) {
+          proposalCard.classList.remove('hidden');
+          triggerCelebration('grand');
+          setTimeout(() => {
+            proposalCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 400);
+        }
+      }
+    }
+
+    // Botón de pista de letra
+    document.getElementById('btnHintLetter').addEventListener('click', () => {
+      let targetWord = activeWordObj && !solvedWordIds.has(activeWordObj.id)
+        ? activeWordObj
+        : WORDS_DATA.find(w => !solvedWordIds.has(w.id));
+
+      if (!targetWord) return;
+
+      const missingPt = targetWord.coords.find(pt => {
+        const val = cwCellsMap[`${pt.r},${pt.c}`].input.value.toUpperCase();
+        return val !== pt.letter;
+      });
+
+      if (missingPt) {
+        const cell = cwCellsMap[`${missingPt.r},${missingPt.c}`];
+        cell.input.value = missingPt.letter;
+        cell.input.focus();
+        checkCrosswordProgress();
+      }
+    });
+
+    // Interacción botones SÍ / NO de la propuesta
+    const btnNoProposal = document.getElementById('btnNoProposal');
+    function dodgeNoButton() {
+      const x = (Math.random() - 0.5) * 180;
+      const y = (Math.random() - 0.5) * 80;
+      btnNoProposal.style.transform = `translate(${x}px, ${y}px)`;
+      const funnyLabels = ['🙈 ¡No se vale!', '😜 ¡Intenta el otro!', '❤️‍🔥 ¡Di que sí!', '🔥 ¡Imposible!'];
+      btnNoProposal.textContent = funnyLabels[Math.floor(Math.random() * funnyLabels.length)];
+    }
+
+    btnNoProposal.addEventListener('mouseenter', dodgeNoButton);
+    btnNoProposal.addEventListener('click', dodgeNoButton);
+
+    document.getElementById('btnYesProposal').addEventListener('click', () => {
+      proposalAccepted = true;
+      document.getElementById('proposalButtons').classList.add('hidden');
+      document.getElementById('proposalAcceptedMsg').classList.remove('hidden');
+      triggerCelebration('grand');
+      showToast('¡Propuesta aceptada! Ahora completa el juego de memoria 💋', '🔥');
+      updateUnlockStatus();
+    });
+
+    /* =========================================================================
+       3. JUEGO DE MEMORIA ROMÁNTICA (8 PAREJAS + CUMPLIDOS)
+       ========================================================================= */
+    const MEMORY_PAIRS = [
+      {
+        id: 1,
+        icon: '🌹',
+        label: 'Tu Belleza',
+        compliment: 'Eres la mujer más hermosa que mis ojos han visto; cada detalle tuyo me fascina.'
+      },
+      {
+        id: 2,
+        icon: '💋',
+        label: 'Tus Besos',
+        compliment: 'Tus labios son mi debilidad favorita y el único lugar donde quiero perderme.'
+      },
+      {
+        id: 3,
+        icon: '✨',
+        label: 'Tu Sonrisa',
+        compliment: 'Cuando sonríes iluminas hasta mis días más grises; eres pura luz, mi amor.'
+      },
+      {
+        id: 4,
+        icon: '👀',
+        label: 'Tu Mirada',
+        compliment: 'Tus ojos tienen una magia única que me deja sin palabras cada vez que me miras.'
+      },
+      {
+        id: 5,
+        icon: '🔥',
+        label: 'Tu Encanto',
+        compliment: 'Tienes una combinación perfecta de ternura y sensualidad que me vuelve loco.'
+      },
+      {
+        id: 6,
+        icon: '👑',
+        label: 'Mi Reina',
+        compliment: 'Eres una mujer increíble, valiosa y preciosa por dentro y por fuera.'
+      },
+      {
+        id: 7,
+        icon: '💞',
+        label: 'Nosotros',
+        compliment: 'A tu lado todo es mejor; eres mi persona favorita en todo el universo.'
+      },
+      {
+        id: 8,
+        icon: '🌙',
+        label: 'Esta Noche',
+        compliment: 'No sabes cuánto deseo abrazarte hoy y recordarte lo mucho que te amo.'
+      }
+    ];
+
+    let flippedCards = [];
+    let matchedPairsCount = 0;
+    let lockBoard = false;
+
+    function initMemoryGame() {
+      const board = document.getElementById('memoryBoard');
+      board.innerHTML = '';
+      flippedCards = [];
+      matchedPairsCount = 0;
+      lockBoard = false;
+
+      document.getElementById('memPairsCount').textContent = '0';
+      document.getElementById('navMemStatus').textContent = 'Memoria: 0/8';
+      document.getElementById('memoryComplimentText').textContent =
+        '"Voltea dos cartas para descubrir cuánto te admiro..." ✨';
+
+      const deck = [...MEMORY_PAIRS, ...MEMORY_PAIRS]
+        .map(item => ({ ...item, sortKey: Math.random() }))
+        .sort((a, b) => a.sortKey - b.sortKey);
+
+      deck.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.pairId = item.id;
+        card.dataset.compliment = item.compliment;
+
+        card.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="memory-front">
+              <span class="text-2xl sm:text-3xl">❤️‍🔥</span>
+            </div>
+            <div class="memory-back">
+              <span class="text-2xl sm:text-3xl mb-1">${item.icon}</span>
+              <span class="text-[11px] sm:text-xs font-bold text-[#800f2f] leading-tight">${item.label}</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => handleMemoryCardClick(card));
+        board.appendChild(card);
+      });
+
+      updateUnlockStatus();
+    }
+
+    function handleMemoryCardClick(card) {
+      if (lockBoard) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        lockBoard = true;
+        const [card1, card2] = flippedCards;
+
+        if (card1.dataset.pairId === card2.dataset.pairId) {
+          card1.classList.add('matched');
+          card2.classList.add('matched');
+          matchedPairsCount++;
+
+          document.getElementById('memPairsCount').textContent = matchedPairsCount;
+          document.getElementById('navMemStatus').textContent = `Memoria: ${matchedPairsCount}/8`;
+          document.getElementById('memoryComplimentText').textContent = `"${card1.dataset.compliment}"`;
+
+          triggerCelebration('normal');
+          showToast(card1.dataset.compliment, '💖');
+
+          flippedCards = [];
+          lockBoard = false;
+          updateUnlockStatus();
+        } else {
+          setTimeout(() => {
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            flippedCards = [];
+            lockBoard = false;
+          }, 850);
+        }
+      }
+    }
+
+    document.getElementById('btnResetMemory').addEventListener('click', initMemoryGame);
+
+    /* =========================================================================
+       4. DESBLOQUEO DE LA DIAPOSITIVA 4
+       ========================================================================= */
+    function updateUnlockStatus() {
+      const cwDone = solvedWordIds.size === WORDS_DATA.length && proposalAccepted;
+      const memDone = matchedPairsCount === MEMORY_PAIRS.length;
+
+      const reqCwIcon = document.getElementById('reqCwIcon');
+      const reqMemIcon = document.getElementById('reqMemIcon');
+
+      if (cwDone) {
+        reqCwIcon.textContent = '✅';
+        document.getElementById('reqCwItem').classList.add('bg-green-50', 'border-green-300');
+      } else {
+        reqCwIcon.textContent = '⏳';
+        document.getElementById('reqCwItem').classList.remove('bg-green-50', 'border-green-300');
+      }
+
+      if (memDone) {
+        reqMemIcon.textContent = '✅';
+        document.getElementById('reqMemItem').classList.add('bg-green-50', 'border-green-300');
+      } else {
+        reqMemIcon.textContent = '⏳';
+        document.getElementById('reqMemItem').classList.remove('bg-green-50', 'border-green-300');
+      }
+
+      if (cwDone && memDone) {
+        const locked = document.getElementById('lockedOverlay');
+        const unlocked = document.getElementById('unlockedContent');
+        if (!locked.classList.contains('hidden')) {
+          locked.classList.add('hidden');
+          unlocked.classList.remove('hidden');
+          triggerCelebration('grand');
+          setTimeout(() => {
+            goToSlide(3);
+          }, 900);
+        }
+      }
+    }
+
+    document.getElementById('btnFinalCelebrate').addEventListener('click', () => {
+      triggerCelebration('grand');
+      showToast('¡Te amo muchísimo bebé! Hoy será nuestra noche ❤️‍🔥', '💌');
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      goToSlide(0);
+      initFloatingHearts();
+      buildCrosswordData();
+      renderCrossword();
+      selectWord(WORDS_DATA[0], false);
+      initMemoryGame();
+    });
+  </script>
+</body>
+</html>
